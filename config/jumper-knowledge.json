@@ -1,0 +1,44 @@
+{
+  "name": "tower2-sitea-jumper-complexity-v1",
+  "class_key": "jumper_perfect",
+  "source_groups": [
+    "400KVT2SA"
+  ],
+  "max_images": 6,
+  "context_margin_fraction": 0.12,
+  "preferred_images": [
+    {
+      "sha256": "97ca253cbe9eaff9640f027d972cf49be06ce15dbb2f28e04ced87d7d013d145",
+      "note": "Dense multi-level loops crossing the tower framework"
+    },
+    {
+      "sha256": "370439e17cf7ab2902c0dda6f590cdeb68c9119b077ab84cc1c11fe8a3af7253",
+      "note": "Oblique view with parallel loops partly obscured by lattice members"
+    },
+    {
+      "sha256": "005f717f8cf567ac7c4fbf1307c4fa63f8b17ccde7646b764b0cd2a4eb8e85b8",
+      "note": "Side view of parallel cables descending from termination hardware"
+    },
+    {
+      "sha256": "9a40adf3800f80da5854dd88ceb76a7309e69b6ad37e4f0ee84a00a574cd6943",
+      "note": "Overlapping cable paths near insulator and ring assemblies"
+    },
+    {
+      "sha256": "4888cea8985bb8ae0f0821b1df265de57a3582228a46e478bb13696a9c40d49e",
+      "note": "Frontal view of paired loops around the central support"
+    },
+    {
+      "sha256": "f8f80dc8f9a92e123f5cf0caca84c0d9c8912ca0bb09674f1e4ed9de012e78f4",
+      "note": "Side view of an individual loop beside a suspension string"
+    }
+  ],
+  "guidance": [
+    "Trace each visible flexible jumper cable through its bends and visible attachment context. A straight line or tower member alone is not evidence of a jumper.",
+    "Preserve separate parallel jumper cables when their individual paths can be distinguished. Do not merge them merely because their bounding boxes overlap.",
+    "A crossing in the image does not establish a connection. Use visible continuity and termination context; do not invent hidden cable paths behind tower members.",
+    "Use a tight axis-aligned box around the visible extent of each distinguishable cable loop or segment. Curved loops can enclose background inside their boxes.",
+    "Keep insulator strings, corona rings, horns, clamps and dampers in their own ontology classes even when they lie inside a jumper bounding box.",
+    "For occluded, cropped or visually inseparable cables, flag uncertainty or request a detailed crop. Do not duplicate an object to represent alternative interpretations.",
+    "These examples intentionally overrepresent complex Tower 2 Site A layouts. They do not imply that a target contains the same number of cables or the same routing."
+  ]
+}

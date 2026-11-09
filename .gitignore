@@ -1,0 +1,9 @@
+.venv/
+.state/
+outputs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+dataset/
+test_dataset/

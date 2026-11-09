@@ -1,0 +1,349 @@
+{
+  "name": "hand-picked-appearance-variants-v6",
+  "selected_by": "visual inspection of the labeled dataset, 2026-11-09",
+  "examples": [
+    {
+      "class_key": "arcing_horns",
+      "variant": "round loops at suspension cap",
+      "reference_id": "3e3eea4e2730949c-102",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162838_0036_Z_JPG.rf.750ZMrvSWZ7zx4qYRZMz.JPG"
+    },
+    {
+      "class_key": "arcing_horns",
+      "variant": "straight rod with ball tip",
+      "reference_id": "ef88c6aa29b17b3e-155",
+      "source_group": "220KVT1SA",
+      "source_file": "DJI_20260329164403_0017_Z_JPG.rf.fX49IIh2fJoPYGTWIC12.JPG"
+    },
+    {
+      "class_key": "arcing_horns",
+      "variant": "bent rod on yoke plate",
+      "reference_id": "0a1bd6ef0f1b9dbf-187",
+      "source_group": "135KVT2",
+      "source_file": "DJI_20260329113715_0045_Z_JPG.rf.jvShNefKKmTZqlH2nL4P.JPG"
+    },
+    {
+      "class_key": "arcing_horns",
+      "variant": "long shallow S-curve",
+      "reference_id": "b1eb04955c417fec-13",
+      "source_group": "220KVT1SB",
+      "source_file": "DJI_20260329130359_0016_Z_JPG.rf.XNAAcYXCIHpRExcSCRpm.JPG"
+    },
+    {
+      "class_key": "arcing_horns",
+      "variant": "angular rod over tension string",
+      "reference_id": "68bbf99a7c44bbb3-523",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095014_0021_Z_JPG.rf.orCkFuHYpQpUD6VSIHMF.JPG"
+    },
+    {
+      "class_key": "arcing_horns",
+      "variant": "near-vertical horn beside disc",
+      "reference_id": "6556089be4c49b78-37",
+      "source_group": "135KVT1",
+      "source_file": "DJI_20260329113112_0018_Z_JPG.rf.E6qQ5sViUWVCZjccMuKv.JPG"
+    },
+    {
+      "class_key": "conductor_perfect",
+      "variant": "full-frame near-horizontal span",
+      "reference_id": "440cf9fc8fdcaa54-60",
+      "source_group": "220KVT1SB",
+      "source_file": "DJI_20260329130355_0015_Z_JPG.rf.AqsSq7iFOSnPPPcJFSGH.JPG"
+    },
+    {
+      "class_key": "conductor_perfect",
+      "variant": "bundled pair near tower",
+      "reference_id": "881b1717b93c65ef-295",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163204_0056_Z_JPG.rf.f3JtdfjnB1UgtuW9ajFM.JPG"
+    },
+    {
+      "class_key": "conductor_perfect",
+      "variant": "bundle leaving tension hardware",
+      "reference_id": "aae58b42e01858a1-628",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329094948_0018_Z_JPG.rf.uRfvI0D0xAnuJQQjis0i.JPG"
+    },
+    {
+      "class_key": "conductor_perfect",
+      "variant": "long span over cluttered ground",
+      "reference_id": "45ba8d5a5be9bb08-156",
+      "source_group": "135KVT2",
+      "source_file": "DJI_20260329113712_0044_Z_JPG.rf.pCi4A0hRa5vDct0INLMV.JPG"
+    },
+    {
+      "class_key": "conductor_perfect",
+      "variant": "thin span over dark ground",
+      "reference_id": "46028c72db1f1431-191",
+      "source_group": "220KVT2SB",
+      "source_file": "DJI_20260329130935_0035_Z_JPG.rf.KmZQXKdZEENg4Q6Db161.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "elongated ring on tension assembly",
+      "reference_id": "47c61017c1f2f636-721",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "round ring, frontal view",
+      "reference_id": "fd948d25c4056dc4-425",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "side view behind discs",
+      "reference_id": "ee573b886417ec0f-159",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163406_0069_Z_JPG.rf.7jRmvr2VXOrDbKUCcQwa.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "weathered ring against tower",
+      "reference_id": "47c61017c1f2f636-727",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "ring seen through lattice",
+      "reference_id": "dad11bbbb761f4c8-239",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095025_0023_Z_JPG.rf.TkRG3gyjJLnpUUImozGD.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "lower arc only, rest hidden",
+      "reference_id": "a8d8ac2835eaa32d-313",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162835_0035_Z_JPG.rf.g1WkOGsQ8XgpM9pm3mOb.JPG"
+    },
+    {
+      "class_key": "corona_ring",
+      "variant": "two overlapping rings",
+      "reference_id": "287efcbe9d457162-393",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162811_0030_Z_JPG.rf.BJCMWh4mIXcyw9ojBM7V.JPG"
+    },
+    {
+      "class_key": "cotter_pin",
+      "variant": "split-pin tail below threaded nut",
+      "reference_id": "e39f6bfca6529764-309",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162844_0038_Z_JPG.rf.iYF3qPZm2HMzmsMEbUgS.JPG"
+    },
+    {
+      "class_key": "cotter_pin",
+      "variant": "pin loop on pale nut, sky behind",
+      "reference_id": "3e3eea4e2730949c-103",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162838_0036_Z_JPG.rf.750ZMrvSWZ7zx4qYRZMz.JPG"
+    },
+    {
+      "class_key": "cotter_pin",
+      "variant": "dark silhouette with tail",
+      "reference_id": "07b0e18c794d2122-10",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163227_0059_Z_JPG.rf.KQq4DO3duU6aSK4XRFPW.JPG"
+    },
+    {
+      "class_key": "cotter_pin_missing",
+      "variant": "pale nut, no pin tail",
+      "reference_id": "224feb0aca1a0864-468",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162740_0025_Z_JPG.rf.YbMmAzaHc53X9A6ouYAm.JPG"
+    },
+    {
+      "class_key": "cotter_pin_missing",
+      "variant": "dark fastener, no pin tail",
+      "reference_id": "9a4b605f22c25c86-75",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163211_0058_Z_JPG.rf.sMwzWiLwNKqCwXza0LGL.JPG"
+    },
+    {
+      "class_key": "earthing_wire",
+      "variant": "tall arched loop at tower top",
+      "reference_id": "6b35404f46f99d2f-91",
+      "source_group": "220KVT1SB",
+      "source_file": "DJI_20260329130214_0011_Z_JPG.rf.vh9RrSbFl0NJ91AIUeD6.JPG"
+    },
+    {
+      "class_key": "earthing_wire",
+      "variant": "short curved lead on top plate",
+      "reference_id": "b69d596bca2c977c-217",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163041_0046_Z_JPG.rf.RsnTPPonoYnZ7DyZRqVS.JPG"
+    },
+    {
+      "class_key": "earthing_wire",
+      "variant": "shallow loop over clamp plate",
+      "reference_id": "e3ef2a12b7e2a65e-61",
+      "source_group": "135KVT2",
+      "source_file": "DJI_20260329113547_0042_Z_JPG.rf.XUh0HN0GFc7dU3p24WNW.JPG"
+    },
+    {
+      "class_key": "earthing_wire",
+      "variant": "arch crossing attachment hardware",
+      "reference_id": "0d888ffc10a1052c-130",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095120_0026_Z_JPG.rf.iTbolRTEvJK78fkzxwAI.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "long vertical string, distant",
+      "reference_id": "78b193cd2c1b954a-333",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162734_0024_Z_JPG.rf.1Tgo9JyU4HLPDyCZyBmW.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "brown discs, close-up",
+      "reference_id": "495596d05d4a4a85-165",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328163139_0054_Z_JPG.rf.FJyeW5b3nUmmsZnODdGl.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "dark ribbed stack",
+      "reference_id": "d147dc592a5dab34-242",
+      "source_group": "220KVT2SA",
+      "source_file": "DJI_20260329165228_0036_Z_JPG.rf.u8JGwbwPkMma8SHiF1S4.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "diagonal tension string",
+      "reference_id": "47c61017c1f2f636-714",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "pale end-on discs at clevis",
+      "reference_id": "a53b5d9c4d06e792-241",
+      "source_group": "220KVT2SB",
+      "source_file": "DJI_20260329131232_0044_Z_JPG.rf.QQwix2QebDSDss0gmvI3.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "single cap-and-pin unit",
+      "reference_id": "b1eb04955c417fec-12",
+      "source_group": "220KVT1SB",
+      "source_file": "DJI_20260329130359_0016_Z_JPG.rf.XNAAcYXCIHpRExcSCRpm.JPG"
+    },
+    {
+      "class_key": "insulator_perfect",
+      "variant": "parallel dark strings",
+      "reference_id": "c75c5578f2d517ff-3",
+      "source_group": "220KVT2SB",
+      "source_file": "DJI_20260329130943_0036_Z_JPG.rf.45RM09dxq7tazp1vkODX.JPG"
+    },
+    {
+      "class_key": "jumper_perfect",
+      "variant": "wide sagging pair across tower",
+      "reference_id": "47c61017c1f2f636-711",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG"
+    },
+    {
+      "class_key": "jumper_perfect",
+      "variant": "cable falling from hardware",
+      "reference_id": "236764a9d4ee5d59-81",
+      "source_group": "135KVT1",
+      "source_file": "DJI_20260329113024_0015_Z_JPG.rf.bWn9m9Iq9rD7PnbqLOpg.JPG"
+    },
+    {
+      "class_key": "jumper_perfect",
+      "variant": "tight loops near rings",
+      "reference_id": "66c6fcf9b0fac803-315",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329094916_0015_Z_JPG.rf.qX09ns9uD6WMf0UCpvUp.JPG"
+    },
+    {
+      "class_key": "jumper_perfect",
+      "variant": "short arc seen from above",
+      "reference_id": "29867967dda601f7-58",
+      "source_group": "135KVT2",
+      "source_file": "DJI_20260329113908_0054_Z_JPG.rf.6iQsyj0380vGbEVnDQdJ.JPG"
+    },
+    {
+      "class_key": "jumper_perfect",
+      "variant": "deep catenary under crossarm",
+      "reference_id": "4888cea8985bb8ae-785",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG"
+    },
+    {
+      "class_key": "pg_clamp",
+      "variant": "two-bolt block on stranded pair",
+      "reference_id": "08508a31f5264552-87",
+      "source_group": "220KVT2SA",
+      "source_file": "DJI_20260329165056_0032_Z_JPG.rf.B2hB1CN9NcIDccJqGcPT.JPG"
+    },
+    {
+      "class_key": "pg_clamp",
+      "variant": "long four-bolt clamp",
+      "reference_id": "236764a9d4ee5d59-83",
+      "source_group": "135KVT1",
+      "source_file": "DJI_20260329113024_0015_Z_JPG.rf.bWn9m9Iq9rD7PnbqLOpg.JPG"
+    },
+    {
+      "class_key": "pg_clamp",
+      "variant": "split twin block",
+      "reference_id": "25aab143693faf10-39",
+      "source_group": "220KVT2SA",
+      "source_file": "DJI_20260329165210_0034_Z_JPG.rf.Di00gPl7n6at3rTAP7aK.JPG"
+    },
+    {
+      "class_key": "pg_clamp",
+      "variant": "side view, bolts projecting",
+      "reference_id": "5493fea6f9db9498-92",
+      "source_group": "135KVT2",
+      "source_file": "DJI_20260329113458_0036_Z_JPG.rf.HjWb0FAOf2yOVDA6piZN.JPG"
+    },
+    {
+      "class_key": "pg_clamp",
+      "variant": "wedge block seen from below",
+      "reference_id": "537fbc0a4e395e03-272",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162910_0044_Z_JPG.rf.cxlADu9LhipnzGGXSytf.JPG"
+    },
+    {
+      "class_key": "vibration_damper",
+      "variant": "dog-bone pair on single conductor",
+      "reference_id": "fd948d25c4056dc4-427",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG"
+    },
+    {
+      "class_key": "vibration_damper",
+      "variant": "two dampers on bundled pair",
+      "reference_id": "47c61017c1f2f636-740",
+      "source_group": "400KVT2SA",
+      "source_file": "DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG"
+    },
+    {
+      "class_key": "vibration_damper",
+      "variant": "single weight beside tower",
+      "reference_id": "fd948d25c4056dc4-430",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG"
+    },
+    {
+      "class_key": "vibration_damper",
+      "variant": "partly hidden by lattice",
+      "reference_id": "6781410fb8dc56fc-553",
+      "source_group": "400KVT2SB",
+      "source_file": "DJI_20260328162623_0015_Z_JPG.rf.p6hynjbEPyvUdn6JNx25.JPG"
+    },
+    {
+      "class_key": "vibration_damper",
+      "variant": "dark damper over ground",
+      "reference_id": "696b512bd7402051-68",
+      "source_group": "135KVT1",
+      "source_file": "DJI_20260329113118_0019_Z_JPG.rf.yL9tbKZtxAaaFwABjGpS.JPG"
+    }
+  ]
+}
