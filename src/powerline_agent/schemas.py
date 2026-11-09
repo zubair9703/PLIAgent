@@ -82,6 +82,7 @@ class Component(BaseModel):
     definition: str
     aliases: list[str] = Field(default_factory=list)
     appearance_notes: list[str] = Field(default_factory=list)
+    example_images: list[str] = Field(default_factory=list)
     coco_id: int = Field(ge=0)
     yolo_id: int = Field(ge=0)
 
@@ -115,9 +116,9 @@ def read_ontology(path: Path) -> Ontology:
 
 class RunSettings(BaseModel):
     model_config = STRICT_RECORD
-    # Increase when saved runs can no longer be resumed. Version 3 removed quality review
-    # and human review, so runs started before it cannot continue.
-    runtime_version: int = 3
+    # Increase when saved runs can no longer be resumed. Version 4 added the detector step,
+    # so runs started before it cannot continue.
+    runtime_version: int = 4
     inputs: list[Path] = Field(min_length=1)
     run_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")
     allow_hosted: bool = False
@@ -137,6 +138,10 @@ class RunSettings(BaseModel):
     longest_edge: int = Field(default=3072, ge=64, le=4096)
     max_planner_turns: int = Field(default=12, ge=1)
     max_view_requests: int = Field(default=6, ge=0)
+    # Leave detector_weights empty to have Astra/Sol find every component on its own.
+    detector_weights: Path | None = None
+    detector_confidence: float = Field(default=0.25, gt=0, lt=1)
+    detector_device: str = "cpu"
     formats: tuple[Literal["coco", "yolo"], ...] = ("coco", "yolo")
 
     @property

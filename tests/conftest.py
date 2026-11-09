@@ -33,6 +33,38 @@ class ScriptedClient:
         return reply
 
 
+class Column(list):
+    """Stands in for a tensor column of detector results."""
+
+    def tolist(self) -> list:
+        return list(self)
+
+
+class FakeDetector:
+    """Returns prepared boxes the way an Ultralytics detection model does."""
+
+    task = "detect"
+    ckpt = {"train_args": {"imgsz": 1280}}
+
+    def __init__(self, rows: list | None = None, names: dict | None = None, error=None):
+        self.rows = rows or []
+        ontology = json.loads((PROJECT_ROOT / "config" / "ontology.json").read_text())
+        self.names = names or {item["id"]: item["name"] for item in ontology["classes"]}
+        self.error = error
+        self.calls = 0
+
+    def predict(self, picture, **options):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        boxes = SimpleNamespace(
+            xyxy=Column(row[0] for row in self.rows),
+            cls=Column(row[1] for row in self.rows),
+            conf=Column(row[2] for row in self.rows),
+        )
+        return [SimpleNamespace(boxes=boxes)]
+
+
 def model_reply(output: list, text: str = "", status: str = "completed") -> SimpleNamespace:
     return SimpleNamespace(
         id=f"resp_{next(RESPONSE_NUMBERS)}",
@@ -96,6 +128,29 @@ def settings(tmp_path: Path, target_image: Path) -> RunSettings:
         output_dir=tmp_path / "outputs",
         state_dir=tmp_path / "state",
     )
+
+
+@pytest.fixture
+def detector_settings(settings: RunSettings, tmp_path: Path) -> RunSettings:
+    weights = tmp_path / "components.pt"
+    weights.write_bytes(b"test weights")
+    return settings.model_copy(update={"run_id": "detector-run", "detector_weights": weights})
+
+
+@pytest.fixture
+def custom_ontology(tmp_path: Path) -> Path:
+    folder = tmp_path / "custom-config"
+    folder.mkdir()
+    path = folder / "ontology.json"
+    path.write_text((PROJECT_ROOT / "config" / "ontology.json").read_text())
+    return path
+
+
+@pytest.fixture
+def overlay_image(tmp_path: Path) -> Path:
+    path = tmp_path / "overlay.png"
+    Image.effect_noise((400, 300), 60).convert("RGB").save(path)
+    return path
 
 
 @pytest.fixture

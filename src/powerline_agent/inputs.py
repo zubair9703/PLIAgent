@@ -40,6 +40,23 @@ wait for confirmation. If you cannot confirm an object, leave it out, or include
 a short review_flags note when it is probably present. Give brief findings tied to visible
 evidence. Do not provide private chain-of-thought."""
 
+DETECTOR_POLICY = """
+
+A detector_overlay image and the detector payload show boxes proposed by an ML detector.
+They are hypotheses, numbered to match detector.detections. Verify each against the photo:
+keep correct boxes, fix wrong classes or extents, and leave out unsupported ones. A score is
+the detector's own number, not evidence that the box is right. Also search the whole photo
+for objects the detector missed, including every class in not_covered_class_ids, which the
+detector cannot find at all. Your submission replaces the detector's boxes, so include every
+box you want to keep, given in overview pixels."""
+
+NEW_CLASS_POLICY = """
+
+new_class_example images each show a component added by the user, marked by a box drawn on
+the picture. new_classes gives each one's class ID, name and definition. Use them to
+recognize that component in the target and search the whole target for it. Never annotate
+the example images or copy positions from them."""
+
 ANNOTATE_INSTRUCTION = """Inspect the declared target overview for every requested class. Use the
 supplied examples to interpret class appearance and box policy. Obtain useful detail
 views when necessary, then submit the complete list of boxes."""
@@ -82,13 +99,29 @@ def annotate_message(
     ontology: Ontology,
     knowledge: dict | None,
     budget: dict[str, int],
+    detector_result: dict | None,
+    new_classes: list[dict],
 ) -> dict:
-    """The first message for an image. Pictures: target, then reference galleries."""
+    """The first message for an image.
+
+    Pictures: target, detector overlay, reference galleries, new-class examples. The detector
+    overlay and the examples are only present when they apply.
+    """
     payload = base_payload(
         "annotate", ANNOTATE_INSTRUCTION, run_id, image, overview, ontology, budget
     )
     payload["ontology"] = ontology.model_dump()
     images = [overview["image"]]
+
+    if detector_result is not None:
+        images.append(detector_result["overlay"])
+        payload["attachment_roles"].append("detector_overlay")
+        payload["detector"] = {
+            "model": detector_result["model_name"],
+            "weights_sha256": detector_result["weights_sha256"],
+            "not_covered_class_ids": detector_result["not_covered_class_ids"],
+            "detections": detector_result["proposals"],
+        }
 
     if knowledge is not None:
         payload["knowledge"] = {
@@ -110,6 +143,21 @@ def annotate_message(
                 "guidance": focus["guidance"],
                 "panels": focus["panels"],
             }
+
+    if new_classes:
+        payload["new_classes"] = []
+        for new_class in new_classes:
+            payload["new_classes"].append(
+                {
+                    "class_id": new_class["class_id"],
+                    "name": new_class["name"],
+                    "definition": new_class["definition"],
+                    "example_count": len(new_class["images"]),
+                }
+            )
+            for example_image in new_class["images"]:
+                images.append(example_image)
+                payload["attachment_roles"].append("new_class_example")
 
     return {
         "role": "user",

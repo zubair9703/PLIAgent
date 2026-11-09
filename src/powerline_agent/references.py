@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -12,7 +13,6 @@ from .schemas import (
     AnnotationError,
     Ontology,
     RunSettings,
-    check_box,
     read_json,
     write_json,
 )
@@ -24,19 +24,6 @@ CLASSES_WITH_ALL_LABELS_DRAWN = {
     "insulator_perfect",
     "vibration_damper",
 }
-
-
-def valid_box(item: dict, image: dict) -> list[float] | None:
-    """Convert a COCO box to corners, or return None if it is unusable as labeled."""
-    x, y, width, height = item["bbox"]
-    box = [x, y, x + width, y + height]
-    try:
-        check_box(box)
-    except ValueError:
-        return None
-    if box[0] < 0 or box[1] < 0 or box[2] > image["width"] or box[3] > image["height"]:
-        return None
-    return box
 
 
 def load_labeled_examples(dataset_dir: Path, ontology: Ontology) -> dict:
@@ -77,9 +64,18 @@ def load_labeled_examples(dataset_dir: Path, ontology: Ontology) -> dict:
 
             image_boxes = []
             for item in items:
-                box = valid_box(item, image)
+                x, y, width, height = item["bbox"]
+                box = [x, y, x + width, y + height]
                 class_id = class_by_name.get(category_names.get(item["category_id"]))
-                if box is None or class_id is None:
+                box_is_valid = (
+                    width > 0
+                    and height > 0
+                    and x >= 0
+                    and y >= 0
+                    and box[2] <= image["width"]
+                    and box[3] <= image["height"]
+                )
+                if class_id is None or not box_is_valid:
                     skipped_boxes += 1
                     continue
                 image_boxes.append({"class_id": class_id, "bbox_xyxy": box})
@@ -98,21 +94,6 @@ def load_labeled_examples(dataset_dir: Path, ontology: Ontology) -> dict:
                 exact_boxes[image["sha256"]] = image_boxes
 
     return {"references": references, "exact_boxes": exact_boxes, "skipped_boxes": skipped_boxes}
-
-
-def load_hand_picked_examples(
-    path: Path, references: list[dict], excluded_hashes: set[str]
-) -> list[dict]:
-    """Return the examples chosen by inspection, each with the variant it shows."""
-    references_by_id = {reference["reference_id"]: reference for reference in references}
-    examples = []
-    for item in read_json(path)["examples"]:
-        reference = references_by_id.get(item["reference_id"])
-        if reference is None:
-            raise AnnotationError("A hand-picked example has no valid label in the dataset")
-        if reference["image"]["sha256"] not in excluded_hashes:
-            examples.append(reference | {"variant": item["variant"]})
-    return examples
 
 
 def margin_crop(boxes: list[list[float]], image: dict, margin_fraction: float) -> list[int]:
@@ -357,6 +338,31 @@ def build_jumper_gallery(scenes: list[dict], policy: dict, destination: Path) ->
 def prepare_knowledge(settings: RunSettings, ontology: Ontology, target_hashes: set[str]) -> None:
     """Freeze this run's reference galleries and exact-reuse lookup on disk."""
     knowledge_folder = settings.run_folder / "knowledge"
+
+    # Copy examples of user-added classes into the run, so a later change can't affect it.
+    new_classes = []
+    for component in ontology.classes:
+        if not component.example_images:
+            continue
+        run_images = []
+        for example_image in component.example_images:
+            source = settings.ontology_path.parent / example_image
+            if not source.is_file():
+                raise AnnotationError(f"The example image for {component.name} is missing")
+            destination = knowledge_folder / "new-class-examples" / source.name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+            run_images.append(str(destination.relative_to(settings.run_folder)))
+        new_classes.append(
+            {
+                "class_id": component.id,
+                "name": component.name,
+                "definition": component.definition,
+                "images": run_images,
+            }
+        )
+    write_json(knowledge_folder / "new-classes.json", new_classes)
+
     if settings.knowledge_dir is None:
         write_json(knowledge_folder / "exact.json", {})
         return
@@ -366,9 +372,13 @@ def prepare_knowledge(settings: RunSettings, ontology: Ontology, target_hashes: 
 
     examples = []
     if settings.knowledge_examples_path is not None:
-        examples = load_hand_picked_examples(
-            settings.knowledge_examples_path, references, target_hashes
-        )
+        references_by_id = {reference["reference_id"]: reference for reference in references}
+        for item in read_json(settings.knowledge_examples_path)["examples"]:
+            reference = references_by_id.get(item["reference_id"])
+            if reference is None:
+                raise AnnotationError("A hand-picked example has no valid label in the dataset")
+            if reference["image"]["sha256"] not in target_hashes:
+                examples.append(reference | {"variant": item["variant"]})
     gallery_path = knowledge_folder / "reference-gallery.png"
     gallery_metadata = build_reference_gallery(examples, references, ontology, gallery_path)
 

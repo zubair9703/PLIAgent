@@ -30,6 +30,9 @@ notebook = [
     "ipykernel>=7.4,<8",
     "jupyterlab>=4.6,<5",
 ]
+detector = [
+    "ultralytics==8.4.204",
+]
 
 [build-system]
 requires = ["hatchling"]

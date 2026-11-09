@@ -4,6 +4,7 @@ import pytest
 from conftest import PROJECT_ROOT
 from PIL import Image
 
+from powerline_agent.api import add_new_class
 from powerline_agent.images import (
     image_record,
     load_primary,
@@ -11,7 +12,7 @@ from powerline_agent.images import (
     to_original,
     validate_annotations,
 )
-from powerline_agent.schemas import AnnotationError, Ontology, check_box
+from powerline_agent.schemas import AnnotationError, Ontology, check_box, read_ontology
 
 ONTOLOGY = Ontology.model_validate_json((PROJECT_ROOT / "config/ontology.json").read_text())
 
@@ -91,18 +92,18 @@ def test_ten_existing_class_ids_and_mappings_are_unchanged():
 
 
 def test_hand_picked_examples_cover_every_class_with_valid_labels():
-    from powerline_agent.references import load_hand_picked_examples, load_labeled_examples
+    from powerline_agent.references import load_labeled_examples
 
-    config = PROJECT_ROOT / "config/reference-examples.json"
+    config = json.loads((PROJECT_ROOT / "config/reference-examples.json").read_text())
     references = load_labeled_examples(PROJECT_ROOT / "dataset", ONTOLOGY)["references"]
-    examples = load_hand_picked_examples(config, references, set())
-    declared = {item["reference_id"]: item for item in json.loads(config.read_text())["examples"]}
-    keys = {component.id: component.key for component in ONTOLOGY.classes}
+    references_by_id = {reference["reference_id"]: reference for reference in references}
+    class_ids_by_key = {component.key: component.id for component in ONTOLOGY.classes}
 
-    assert {example["class_id"] for example in examples} == set(keys)
-    for example in examples:
-        assert keys[example["class_id"]] == declared[example["reference_id"]]["class_key"]
+    for example in config["examples"]:
+        reference = references_by_id[example["reference_id"]]
+        assert reference["class_id"] == class_ids_by_key[example["class_key"]]
         assert example["variant"]
+    assert {example["class_key"] for example in config["examples"]} == set(class_ids_by_key)
 
 
 def test_every_class_has_appearance_notes():
@@ -147,3 +148,48 @@ def test_conductor_tile_draws_every_conductor_but_other_classes_stay_single(tmp_
     assert len(slots[0]["other_labeled_boxes"]) == 1
     assert "other_labeled_boxes" not in slots[1]
     assert len(slots[2]["other_labeled_boxes"]) == 1
+
+
+def test_new_class_takes_the_next_ids_and_keeps_existing_ones(custom_ontology, overlay_image):
+    before = json.loads(custom_ontology.read_text())["classes"]
+    added = add_new_class(
+        "Bird guard", "A spiked guard.", [overlay_image], ontology_path=custom_ontology
+    )
+    after = json.loads(custom_ontology.read_text())["classes"]
+
+    assert after[:10] == before
+    assert (added["id"], added["coco_id"], added["yolo_id"], added["key"]) == (
+        10,
+        10,
+        10,
+        "bird_guard",
+    )
+    assert (custom_ontology.parent / added["example_images"][0]).is_file()
+    read_ontology(custom_ontology)
+    assert sum('{"id"' in line for line in custom_ontology.read_text().splitlines()) == 11
+
+
+def test_repeating_a_new_class_changes_nothing(custom_ontology, overlay_image):
+    first = add_new_class(
+        "Bird guard", "A spiked guard.", [overlay_image], ontology_path=custom_ontology
+    )
+    text = custom_ontology.read_text()
+    second = add_new_class(
+        "Bird guard", "A spiked guard.", [overlay_image], ontology_path=custom_ontology
+    )
+    assert second["id"] == first["id"]
+    assert custom_ontology.read_text() == text
+
+
+@pytest.mark.parametrize(
+    "name, definition",
+    [
+        ("Bird guard", "Something else."),
+        ("Insulator - Perfect", "A clash with an existing name."),
+        ("cotter ping missing", "A clash with an existing alias."),
+    ],
+)
+def test_conflicting_new_class_is_refused(custom_ontology, overlay_image, name, definition):
+    add_new_class("Bird guard", "A spiked guard.", [overlay_image], ontology_path=custom_ontology)
+    with pytest.raises(AnnotationError):
+        add_new_class(name, definition, [overlay_image], ontology_path=custom_ontology)

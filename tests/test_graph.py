@@ -7,6 +7,7 @@ import shutil
 import httpx
 import pytest
 from conftest import (
+    FakeDetector,
     ScriptedClient,
     read_messages,
     read_record,
@@ -309,4 +310,30 @@ async def test_cancellation_preserves_progress_and_allows_resume(settings, targe
         await task
 
     result = await run_annotation(settings, client=ScriptedClient([submit_reply("call_1")]))
+    assert result["results"] == {target_id: "annotated"}
+
+
+async def test_restart_does_not_run_the_detector_again(detector_settings, target_id, monkeypatch):
+    """Fail after detections were saved but before the graph could advance."""
+    real_writer = steps_module.get_stream_writer
+
+    def failing_writer():
+        def write(event):
+            if event["event"] == "detector.finished":
+                raise OSError("simulated crash")
+            real_writer()(event)
+
+        return write
+
+    detector = FakeDetector([([100.0, 100.0, 200.0, 300.0], 6, 0.9)])
+    monkeypatch.setattr(steps_module, "get_stream_writer", failing_writer)
+    with pytest.raises(OSError):
+        await run_annotation(detector_settings, client=ScriptedClient([]), detector=detector)
+    assert detector.calls == 1
+
+    monkeypatch.setattr(steps_module, "get_stream_writer", real_writer)
+    client = ScriptedClient([submit_reply("call_1")])
+    result = await run_annotation(detector_settings, client=client, detector=detector)
+
+    assert detector.calls == 1
     assert result["results"] == {target_id: "annotated"}

@@ -10,7 +10,7 @@ from typing import get_args
 from openai import OpenAIError
 from pydantic import ValidationError
 
-from .api import run_annotation
+from .api import add_new_class, run_annotation
 from .schemas import AnnotationError, ReasoningEffort, RunSettings, ServiceTier, SupportedModel
 
 
@@ -40,28 +40,51 @@ def main() -> None:
         help="fast costs twice the standard (default) rate",
     )
     annotate.add_argument(
+        "--detector-weights",
+        type=Path,
+        default=None,
+        help="Use this ML detector before Astra/Sol. Leave out to use Astra/Sol alone.",
+    )
+    annotate.add_argument(
         "--allow-hosted", action="store_true", help="Send images to the OpenAI API"
     )
+
+    add_class = commands.add_parser("add-class", help="Add a new component from an example")
+    add_class.add_argument("name")
+    add_class.add_argument("--definition", required=True)
+    add_class.add_argument(
+        "--example",
+        type=Path,
+        action="append",
+        required=True,
+        help="Image with the box drawn on it. Repeat for several examples.",
+    )
+
     arguments = parser.parse_args()
 
-    def print_event(event: dict) -> None:
-        print(json.dumps(event), flush=True)
-
     try:
-        settings = RunSettings(
-            inputs=arguments.inputs,
-            run_id=arguments.run_id,
-            image_limit=arguments.limit,
-            knowledge_dir=arguments.knowledge,
-            model=arguments.model,
-            effort=arguments.effort,
-            service_tier=arguments.service_tier,
-            allow_hosted=arguments.allow_hosted,
-        )
-        result = asyncio.run(run_annotation(settings, on_event=print_event))
+        if arguments.command == "add-class":
+            result = add_new_class(arguments.name, arguments.definition, arguments.example)
+        else:
+            settings = RunSettings(
+                inputs=arguments.inputs,
+                run_id=arguments.run_id,
+                image_limit=arguments.limit,
+                knowledge_dir=arguments.knowledge,
+                model=arguments.model,
+                effort=arguments.effort,
+                service_tier=arguments.service_tier,
+                detector_weights=arguments.detector_weights,
+                allow_hosted=arguments.allow_hosted,
+            )
+            result = asyncio.run(
+                run_annotation(
+                    settings, on_event=lambda event: print(json.dumps(event), flush=True)
+                )
+            )
     except KeyboardInterrupt:
         sys.exit("Cancelled. Re-run the same command to resume.")
-    except AnnotationError as error:
+    except (AnnotationError, FileNotFoundError) as error:
         sys.exit(f"Error: {error}")
     except ValidationError as error:
         sys.exit(f"Invalid settings ({error.error_count()} problems)")

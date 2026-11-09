@@ -93,6 +93,17 @@ def publish_exports(
         validate_annotations(record["annotations"], image, ontology)
         annotated.append((image, record["annotations"]))
 
+    # Photos reusing dataset labels were never searched for classes added later.
+    original_class_ids = [c.id for c in ontology.classes if not c.example_images]
+    all_class_ids = [c.id for c in ontology.classes]
+    classes_searched = {}
+    for record in records:
+        if record["status"] == "annotated":
+            reused = record["finish_reason"] == "exact_reuse"
+            classes_searched[record["image"]["image_id"]] = (
+                original_class_ids if reused else all_class_ids
+            )
+
     content = json.dumps(
         [[image, boxes] for image, boxes in annotated] + [ontology.digest, list(formats)],
         sort_keys=True,
@@ -118,6 +129,7 @@ def publish_exports(
                     "ontology_version": ontology.version,
                     "ontology_digest": ontology.digest,
                     "annotated_image_ids": [image["image_id"] for image, _ in annotated],
+                    "classes_searched": classes_searched,
                     "excluded": {
                         record["image"]["image_id"]: record["status"]
                         for record in records

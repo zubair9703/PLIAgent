@@ -1,12 +1,13 @@
 """What Astra receives must keep the established payload fields and image order."""
 
 import json
+from pathlib import Path
 
 import pytest
-from conftest import ScriptedClient, submit_reply, text_reply, tool_reply
+from conftest import FakeDetector, ScriptedClient, read_record, submit_reply, text_reply, tool_reply
 from PIL import Image
 
-from powerline_agent.api import run_annotation
+from powerline_agent.api import add_new_class, run_annotation
 from powerline_agent.images import image_record
 from powerline_agent.schemas import AnnotationError
 
@@ -135,3 +136,142 @@ async def test_run_from_before_this_version_cannot_be_resumed(settings):
     with pytest.raises(AnnotationError):
         await run_annotation(settings, client=client)
     assert client.requests == []
+
+
+ONE_DETECTION = ([100.0, 100.0, 200.0, 300.0], 6, 0.9)
+
+
+def first_payload(client: ScriptedClient) -> tuple[dict, str]:
+    system, user = client.requests[0]["input"]
+    return json.loads(user["content"][0]["text"]), system["content"]
+
+
+async def test_without_a_detector_only_the_usual_inputs_are_sent(settings):
+    client = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(settings, client=client)
+    payload, policy = first_payload(client)
+    assert "detector" not in payload and "new_classes" not in payload
+    assert payload["attachment_roles"] == ["target"]
+    assert "detector_overlay" not in policy and "new_class_example" not in policy
+
+
+async def test_detector_adds_only_its_own_inputs(settings, detector_settings, tmp_path):
+    dataset = write_dataset(tmp_path / "dataset")
+    reference_id = image_record(dataset / "SITE" / "train" / "reference.png")["sha256"][:16] + "-5"
+    picks = tmp_path / "picks.json"
+    picks.write_text(json.dumps({"examples": [{"reference_id": reference_id, "variant": "test"}]}))
+    gallery = {"knowledge_dir": dataset, "knowledge_examples_path": picks}
+
+    plain = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(settings.model_copy(update=gallery), client=plain)
+    with_detector = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(
+        detector_settings.model_copy(update=gallery),
+        client=with_detector,
+        detector=FakeDetector([ONE_DETECTION]),
+    )
+
+    plain_payload, _ = first_payload(plain)
+    payload, policy = first_payload(with_detector)
+    assert payload["attachment_roles"] == ["target", "detector_overlay", "reference_examples"]
+    images = [
+        b for b in with_detector.requests[0]["input"][1]["content"] if b["type"] == "input_image"
+    ]
+    assert len(images) == 3
+    assert "detector_overlay" in policy
+
+    detector_input = payload.pop("detector")
+    assert detector_input["model"] == "components.pt"
+    assert detector_input["not_covered_class_ids"] == []
+    payload["attachment_roles"].remove("detector_overlay")
+    for changed_field in ("run_id",):
+        payload.pop(changed_field), plain_payload.pop(changed_field)
+    assert payload == plain_payload
+
+
+async def test_detector_boxes_are_given_in_overview_pixels(detector_settings, target_id):
+    settings = detector_settings.model_copy(update={"longest_edge": 320})
+    client = ScriptedClient([submit_reply("call_1", boxes=[])])
+    await run_annotation(settings, client=client, detector=FakeDetector([ONE_DETECTION]))
+    proposal = first_payload(client)[0]["detector"]["detections"][0]
+    assert proposal["bbox_xyxy"] == [50.0, 50.0, 100.0, 150.0]
+    assert (proposal["number"], proposal["class_id"], proposal["score"]) == (1, 6, 0.9)
+    assert read_record(settings, target_id)["detector"] == {"status": "used", "detections": 1}
+    saved = settings.output_dir / settings.run_id / "images" / target_id / "detections.json"
+    assert json.loads(saved.read_text())["detections"][0]["bbox_xyxy"] == [
+        100.0,
+        100.0,
+        200.0,
+        300.0,
+    ]
+
+
+async def test_detector_classes_are_matched_by_name_and_alias(detector_settings):
+    names = {3: "Cotter ping missing", 7: "Bird nest"}
+    rows = [([10.0, 10.0, 40.0, 40.0], 3, 0.8), ([50.0, 50.0, 90.0, 90.0], 7, 0.8)]
+    client = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(detector_settings, client=client, detector=FakeDetector(rows, names=names))
+    detector_input = first_payload(client)[0]["detector"]
+    assert [item["class_id"] for item in detector_input["detections"]] == [4]
+    assert 4 not in detector_input["not_covered_class_ids"]
+    assert 6 in detector_input["not_covered_class_ids"]
+
+
+async def test_no_detections_still_goes_to_the_model(detector_settings):
+    client = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(detector_settings, client=client, detector=FakeDetector([]))
+    assert first_payload(client)[0]["detector"]["detections"] == []
+
+
+async def test_detector_failure_continues_with_the_model_alone(detector_settings, target_id):
+    client = ScriptedClient([submit_reply("call_1")])
+    result = await run_annotation(
+        detector_settings, client=client, detector=FakeDetector(error=RuntimeError("boom"))
+    )
+    assert result["results"] == {target_id: "annotated"}
+    assert "detector" not in first_payload(client)[0]
+    assert read_record(detector_settings, target_id)["detector"] == {
+        "status": "failed",
+        "reason": "RuntimeError",
+    }
+
+
+async def test_missing_weights_file_continues_with_the_model_alone(detector_settings, target_id):
+    settings = detector_settings.model_copy(update={"detector_weights": Path("missing.pt")})
+    client = ScriptedClient([submit_reply("call_1")])
+    result = await run_annotation(settings, client=client)
+    assert result["results"] == {target_id: "annotated"}
+    assert read_record(settings, target_id)["detector"]["status"] == "failed"
+
+
+async def test_new_class_example_is_attached_and_not_covered_by_the_detector(
+    detector_settings, custom_ontology, overlay_image
+):
+    add_new_class(
+        "Bird guard",
+        "A spiked guard on a crossarm.",
+        [overlay_image],
+        ontology_path=custom_ontology,
+    )
+    settings = detector_settings.model_copy(update={"ontology_path": custom_ontology})
+    client = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(settings, client=client, detector=FakeDetector([ONE_DETECTION]))
+
+    payload, policy = first_payload(client)
+    assert payload["attachment_roles"] == ["target", "detector_overlay", "new_class_example"]
+    assert payload["new_classes"][0]["class_id"] == 10
+    assert payload["new_classes"][0]["name"] == "Bird guard"
+    assert payload["detector"]["not_covered_class_ids"] == [10]
+    assert "new_class_example" in policy
+
+
+async def test_invalid_detector_boxes_are_not_sent_to_the_model(detector_settings):
+    rows = [
+        ([float("nan"), 10.0, 40.0, 40.0], 6, 0.8),
+        ([40.0, 10.0, 10.0, 40.0], 6, 0.8),
+        ([10.0, 10.0, 9000.0, 40.0], 6, 0.8),
+        ([10.0, 10.0, 40.0, 40.0], 6, 0.8),
+    ]
+    client = ScriptedClient([submit_reply("call_1")])
+    await run_annotation(detector_settings, client=client, detector=FakeDetector(rows))
+    assert len(first_payload(client)[0]["detector"]["detections"]) == 1

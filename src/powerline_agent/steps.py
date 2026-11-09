@@ -11,10 +11,23 @@ from pydantic import ValidationError
 from .astra import TOOL_ARGUMENTS, TOOL_DEFINITIONS, call_astra, to_api_input
 from .exports import publish_exports
 from .images import IMAGE_SUFFIXES, image_record, prepare_view
-from .inputs import PLANNER_POLICY, annotate_message, inspect_view_message
+from .inputs import (
+    DETECTOR_POLICY,
+    NEW_CLASS_POLICY,
+    PLANNER_POLICY,
+    annotate_message,
+    inspect_view_message,
+)
 from .references import prepare_knowledge
 from .schemas import AgentState, AnnotationError, RunSettings, read_json, read_ontology, write_json
-from .tools import get_view, new_annotation, save_annotations, submit_annotations, tool_error
+from .tools import (
+    get_view,
+    new_annotation,
+    predict_boxes,
+    save_annotations,
+    submit_annotations,
+    tool_error,
+)
 
 
 def report(settings: RunSettings, event: str, image_id: str | None = None, **details: Any) -> None:
@@ -157,28 +170,68 @@ def start_image(settings: RunSettings, state: AgentState) -> dict:
         report(settings, "image.exact_reuse", image_id)
         return update | finish("annotated", "exact_reuse")
 
-    # Otherwise start a conversation with the model.
+    update["next_step"] = "detect"
+    return update
+
+
+def detect_components(settings: RunSettings, detector: Any, state: AgentState) -> dict:
+    """Run the ML detector if one is configured, then write the first message for the model."""
+    image_id = state["image_id"]
+    run_folder = settings.run_folder
+    image_folder = settings.image_folder(image_id)
+    record = read_json(image_folder / "record.json")
+    image = record["image"]
+    ontology = read_ontology(run_folder / "ontology.json")
+
+    detector_result = None
+    record["detector"] = {"status": "off"}
+    if settings.detector_weights is not None:
+        saved_result_path = image_folder / "detections.json"
+        try:
+            if saved_result_path.exists():
+                detector_result = read_json(saved_result_path)  # Ran before a restart.
+            elif detector is None:
+                raise AnnotationError("The detector could not be loaded")
+            else:
+                detector_result = predict_boxes(detector, settings, image, ontology)
+                write_json(saved_result_path, detector_result)
+        except Exception as error:  # Any detector problem must leave the photo for the model.
+            reason = str(error) if isinstance(error, AnnotationError) else type(error).__name__
+            record["detector"] = {"status": "failed", "reason": reason}
+            report(settings, "detector.failed", image_id, reason=reason)
+
+    if detector_result is not None:
+        detection_count = len(detector_result["detections"])
+        record["detector"] = {"status": "used", "detections": detection_count}
+        report(settings, "detector.finished", image_id, detections=detection_count)
+    write_json(image_folder / "record.json", record)
+
+    # New instructions apply only when their inputs are present.
+    new_classes = read_json(run_folder / "knowledge" / "new-classes.json")
+    policy = PLANNER_POLICY
+    if detector_result is not None:
+        policy += DETECTOR_POLICY
+    if new_classes:
+        policy += NEW_CLASS_POLICY
+
     knowledge_path = run_folder / "knowledge" / "context.json"
     knowledge = read_json(knowledge_path) if knowledge_path.exists() else None
-    overview = read_json(image_folder / "views" / "overview.json")
-    save_message(
-        image_folder, 0, {"role": "system", "origin": "application", "text": PLANNER_POLICY}
-    )
+    save_message(image_folder, 0, {"role": "system", "origin": "application", "text": policy})
     save_message(
         image_folder,
         1,
         annotate_message(
             settings.run_id,
             image,
-            overview,
+            read_json(image_folder / "views" / "overview.json"),
             ontology,
             knowledge,
-            remaining_budget(settings, counts),
+            remaining_budget(settings, state["counts"]),
+            detector_result,
+            new_classes,
         ),
     )
-    update["message_count"] = 2
-    update["next_step"] = "agent"
-    return update
+    return {"message_count": 2}
 
 
 async def ask_astra(settings: RunSettings, client: AsyncOpenAI, state: AgentState) -> dict:
